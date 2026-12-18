@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('api', {
   getConfig: () => ipcRenderer.invoke('config:get'),
   chooseFolder: () => ipcRenderer.invoke('config:chooseFolder'),
   setNotesFolder: (folder) => ipcRenderer.invoke('config:setNotesFolder', folder),
+  setTheme: (theme) => ipcRenderer.invoke('config:setTheme', theme),
 
   // Notes
   listNotes: () => ipcRenderer.invoke('notes:list'),

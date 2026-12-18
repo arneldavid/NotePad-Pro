@@ -229,6 +229,7 @@ async function flushCurrentNote() {
 ipcMain.handle('config:get', async () => {
   const gitInstalled = await git.isGitInstalled();
   let folder = store.get('notesFolder') || null;
+  const theme = store.get('theme') || 'light';
 
   if (folder && !fs.existsSync(folder)) {
     store.delete('notesFolder');
@@ -244,7 +245,13 @@ ipcMain.handle('config:get', async () => {
   }
 
   notesFolder = folder;
-  return { gitInstalled, notesFolder: folder, platform: process.platform };
+  return { gitInstalled, notesFolder: folder, platform: process.platform, theme };
+});
+
+ipcMain.handle('config:setTheme', async (_e, theme) => {
+  if (theme !== 'light' && theme !== 'dark') throw new Error('Invalid theme');
+  store.set('theme', theme);
+  return { ok: true, theme };
 });
 
 ipcMain.handle('config:chooseFolder', async () => {

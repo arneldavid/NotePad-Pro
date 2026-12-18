@@ -12,6 +12,28 @@
   --success: #16a34a;
   --warning: #d97706;
   --hover: #f0f0f0;
+  --editor-bg: #ffffff;
+  --history-bg: #fafafa;
+  --modal-bg: #ffffff;
+  --toast-bg: #323232;
+}
+
+[data-theme="dark"] {
+  --bg: #1a1a1a;
+  --panel: #242424;
+  --border: #3a3a3a;
+  --text: #e4e4e4;
+  --text-muted: #999;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --hover: #2d2d2d;
+  --editor-bg: #1e1e1e;
+  --history-bg: #1a1a1a;
+  --modal-bg: #242424;
+  --toast-bg: #1a1a1a;
 }
 
 html, body {
@@ -20,6 +42,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
+  transition: background 0.2s, color 0.2s;
 }
 
 #app { height: 100vh; }
@@ -35,12 +58,23 @@ button {
   padding: 6px 12px;
   border-radius: 6px;
   cursor: pointer;
-  transition: background 0.12s;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 button:hover:not(:disabled) { background: var(--hover); }
 button:disabled { opacity: 0.4; cursor: default; }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* ---------- Welcome screen ---------- */
 #welcome {
@@ -123,6 +157,7 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 }
 .note-item:hover { background: var(--hover); }
 .note-item.active { background: #e0ecff; color: var(--accent); font-weight: 500; }
+[data-theme="dark"] .note-item.active { background: #1e3a5f; }
 
 .sidebar-footer {
   display: flex;
@@ -174,10 +209,10 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
   font-size: 14px;
   line-height: 1.6;
   color: var(--text);
-  background: var(--panel);
+  background: var(--editor-bg);
   tab-size: 2;
 }
-#editor:disabled { background: #fafafa; cursor: default; }
+#editor:disabled { background: var(--hover); cursor: default; }
 
 /* ---------- History panel ---------- */
 #history-panel {
@@ -252,9 +287,9 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
-  background: #fafafa;
+  background: var(--history-bg);
 }
-#history-view.diff-mode #history-content { background: #fff; }
+#history-view.diff-mode #history-content { background: var(--editor-bg); }
 
 /* ---------- Toasts ---------- */
 #toast-container {
@@ -269,7 +304,7 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .toast {
   padding: 10px 14px;
   border-radius: 8px;
-  background: #323232;
+  background: var(--toast-bg);
   color: #fff;
   font-size: 13px;
   max-width: 360px;
@@ -296,7 +331,7 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
   z-index: 2000;
 }
 .modal-content {
-  background: var(--panel);
+  background: var(--modal-bg);
   border-radius: 10px;
   padding: 20px;
   width: 340px;
@@ -310,6 +345,8 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); }
   border-radius: 6px;
   font: inherit;
   margin-bottom: 14px;
+  background: var(--editor-bg);
+  color: var(--text);
 }
 .modal-content input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .modal-buttons { display: flex; justify-content: flex-end; gap: 8px; }

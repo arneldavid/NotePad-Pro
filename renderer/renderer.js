@@ -13,6 +13,7 @@ const state = {
   history: [],
   selectedVersionContent: '',
   historyViewMode: 'raw', // 'raw' | 'diff'
+  theme: 'light', // 'light' | 'dark'
 };
 
 // ---------------------------------------------------------------------------
@@ -31,9 +32,11 @@ const els = {
   renameNote: $('rename-note'),
   deleteNote: $('delete-note'),
   folderName: $('folder-name'),
+  changeFolder: $('change-folder'),
   editorTitle: $('editor-title'),
   editor: $('editor'),
   saveStatus: $('save-status'),
+  toggleTheme: $('toggle-theme'),
   toggleHistory: $('toggle-history'),
   historyPanel: $('history-panel'),
   historyList: $('history-list'),
@@ -87,6 +90,22 @@ function promptText(title, defaultValue = '') {
       if (e.key === 'Escape') { e.preventDefault(); els.modalCancel.click(); }
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Theme
+// ---------------------------------------------------------------------------
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  els.toggleTheme.textContent = theme === 'dark' ? '☀️' : '🌙';
+  els.toggleTheme.title = theme === 'dark' ? 'Switch to light mode (Ctrl/Cmd+Shift+T)' : 'Switch to dark mode (Ctrl/Cmd+Shift+T)';
+}
+
+function toggleTheme() {
+  const newTheme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(newTheme);
+  window.api.setTheme(newTheme).catch(err => showToast('Failed to save theme: ' + err.message));
 }
 
 // ---------------------------------------------------------------------------
@@ -205,6 +224,36 @@ function onEditorInput() {
   els.saveStatus.className = 'save-status saving';
   // Send every keystroke to main; main debounces the write to disk.
   window.api.updateNote(state.currentNotePath, els.editor.value);
+}
+
+// ---------------------------------------------------------------------------
+// Change folder
+// ---------------------------------------------------------------------------
+async function changeFolder() {
+  try {
+    const folder = await window.api.chooseFolder();
+    if (!folder) return;
+    const result = await window.api.setNotesFolder(folder);
+    state.notesFolder = result.folder;
+    els.folderName.textContent = result.folder.split(/[\/\\]/).pop() || result.folder;
+    await refreshNotes();
+    // Open the most recent note if available
+    if (state.notes.length) {
+      await openNote(state.notes[0].path);
+    } else {
+      state.currentNotePath = null;
+      state.currentNoteContent = '';
+      els.editor.value = '';
+      els.editor.disabled = true;
+      els.editorTitle.textContent = 'No note selected';
+      els.saveStatus.textContent = '';
+      els.saveStatus.className = 'save-status';
+      updateTitle();
+    }
+    showToast('Notes folder changed', 'info');
+  } catch (err) {
+    showToast('Failed to change folder: ' + err.message);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -449,6 +498,10 @@ function wireEvents() {
   els.newNote.addEventListener('click', newNote);
   els.renameNote.addEventListener('click', renameNote);
   els.deleteNote.addEventListener('click', deleteNote);
+  els.changeFolder.addEventListener('click', changeFolder);
+
+  // Theme toggle
+  els.toggleTheme.addEventListener('click', toggleTheme);
 
   // Editor
   els.editor.addEventListener('input', onEditorInput);
@@ -481,6 +534,10 @@ function wireEvents() {
     if (mod && e.key.toLowerCase() === 'n') {
       e.preventDefault();
       newNote();
+    }
+    if (mod && e.shiftKey && e.key.toLowerCase() === 't') {
+      e.preventDefault();
+      toggleTheme();
     }
   });
 
@@ -534,6 +591,11 @@ async function init() {
     if (!config.gitInstalled) {
       showGitMissing(config.platform);
       return;
+    }
+
+    // Apply saved theme
+    if (config.theme) {
+      applyTheme(config.theme);
     }
 
     if (!config.notesFolder) {
