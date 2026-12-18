@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Notepad</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Welcome / first-run / git-missing screen -->
+    <div id="welcome" class="hidden">
+      <h1 id="welcome-title">Notepad</h1>
+      <p id="welcome-text"></p>
+      <button id="choose-folder" class="primary">Choose folder…</button>
+    </div>
+
+    <!-- Main app layout -->
+    <div id="main" class="hidden">
+      <aside id="sidebar">
+        <div class="sidebar-header">
+          <button id="new-note" title="New note (Ctrl/Cmd+N)">＋</button>
+          <span id="folder-name" class="folder-name"></span>
+        </div>
+        <ul id="note-list"></ul>
+        <div class="sidebar-footer">
+          <button id="rename-note" disabled>Rename</button>
+          <button id="delete-note" disabled>Delete</button>
+        </div>
+      </aside>
+
+      <main id="editor-pane">
+        <div class="editor-header">
+          <span id="editor-title">No note selected</span>
+          <span id="save-status" class="save-status"></span>
+          <button id="toggle-history">History</button>
+        </div>
+        <textarea id="editor" spellcheck="false" placeholder="Select or create a note…" disabled></textarea>
+      </main>
+
+      <aside id="history-panel" class="hidden">
+        <div class="history-header">
+          <h2>History</h2>
+          <button id="close-history" title="Close">×</button>
+        </div>
+        <ul id="history-list"></ul>
+        <div id="history-view" class="hidden">
+          <div class="history-view-actions">
+            <button id="back-to-history">← Back</button>
+            <button id="toggle-diff">Show diff vs current</button>
+            <button id="restore-version" class="primary">Restore this version</button>
+          </div>
+          <pre id="history-content"></pre>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container"></div>
+
+    <!-- Prompt modal -->
+    <div id="modal" class="hidden">
+      <div class="modal-content">
+        <h3 id="modal-title"></h3>
+        <input id="modal-input" type="text" />
+        <div class="modal-buttons">
+          <button id="modal-cancel">Cancel</button>
+          <button id="modal-ok" class="primary">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
